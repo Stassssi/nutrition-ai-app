@@ -1,4 +1,4 @@
-FROM eepseek-coder-v2:latest
+FROM deepseek-coder-v2:latest
 
 PARAMETER temperature 0.3
 PARAMETER top_p 0.9
