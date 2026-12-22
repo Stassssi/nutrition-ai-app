@@ -1,0 +1,13 @@
+[permissions]
+deny = [
+  "Bash(rm -rf *)",
+  "Bash(sudo *)",
+  "Bash(mkfs *)",
+  "Bash(dd *)",
+  "Bash(curl * | bash)",
+  "Bash(wget * | sh)",
+  "Bash(chmod 777 *)",
+  "Bash(chmod -R 777 *)",
+  "Bash(truncate *)",
+  "Bash(shred *)",
+]

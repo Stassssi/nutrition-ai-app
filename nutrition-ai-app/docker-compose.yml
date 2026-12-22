@@ -1,0 +1,31 @@
+# Nutrition AI App - Docker Compose для деплоя
+
+version: '3.8'
+
+services:
+  # FastAPI сервер
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_PATH=./database/database.sqlite
+    volumes:
+      - database:/app/database
+    restart: unless-stopped
+
+  # PostgreSQL (опционально для production)
+  db:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: nutrition_ai
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  database:
+  postgres_data:
