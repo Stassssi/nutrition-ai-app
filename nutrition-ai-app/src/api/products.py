@@ -1,16 +1,12 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter
 from typing import List
 
-from src.utils.db_manager import get_all_products
 
-
-# Эндпоинты для продуктов (будут добавлены в main.py с /api/products префиксом)
+# Products router with /products prefix (will be prefixed with /api in main.py)  
 product_router = APIRouter(prefix="/products", tags=["products"])
 
-router = product_router
 
-
-@router.get("", response_model=List[dict])
+@product_router.get("", response_model=List[dict])
 def get_all_products_api():
+    from src.utils.db_manager import get_all_products
     return get_all_products()
-

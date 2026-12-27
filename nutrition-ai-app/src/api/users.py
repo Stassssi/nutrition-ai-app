@@ -1,33 +1,34 @@
-from fastapi import APIRouter, HTTPException, status
-from typing import List, Optional
+from fastapi import APIRouter, HTTPException, Request, status
+from typing import List, Optional, Dict, Any
 
 from src.utils.db_manager import init_database, get_user, create_user, get_users
 
 
-# Эндпоинты для пользователей (будут добавлены в main.py с /api префиксом)
+# Users router with /users prefix (will be prefixed with /api in main.py)
 user_router = APIRouter(prefix="/users", tags=["users"])
 
-router = user_router
 
-
-@router.post("", response_model=dict)
-def create_user_api(user):
+@user_router.post("", response_model=dict)
+async def create_user_api(request: Request):
+    # Accept raw JSON body (client can send partial data)
+    raw_body = await request.json()
+    
     new_id = create_user({
-        "user_id": user.user_id,
-        "email": user.email,
-        "username": user.username,
-        "gender": user.gender.value,
-        "age": user.age,
-        "weight": user.weight,
-        "height": user.height,
-        "activity_level": user.activity_level.value,
-        "goal": user.goal.value,
-        "dietary_restrictions": str(user.dietary_restrictions)
+        "user_id": raw_body.get("user_id"),
+        "email": raw_body["email"],
+        "username": raw_body["username"],
+        "gender": raw_body.get("gender", "male"),
+        "age": raw_body.get("age", 30),
+        "weight": raw_body.get("weight", 75.0),
+        "height": raw_body.get("height", 180.0),
+        "activity_level": raw_body.get("activity_level", "sedentary"),
+        "goal": raw_body.get("goal", "maintenance"),
+        "dietary_restrictions": raw_body.get("dietary_restrictions", [])
     })
     return {"status": "created", "user_id": new_id}
 
 
-@router.get("/{user_id}", response_model=dict)
+@user_router.get("/{user_id}", response_model=dict)
 def get_user_by_id(user_id):
     user_data = get_user(user_id)
     if not user_data:
@@ -35,28 +36,27 @@ def get_user_by_id(user_id):
     return user_data
 
 
-@router.get("", response_model=List[dict])
+@user_router.get("", response_model=List[dict])
 def get_all_users():
-    return get_users()
+    from src.utils.db_manager import get_users
+    all_users = get_users()
+    # get_users returns list of dicts, so just return them
+    return all_users
 
 
-# Эндпоинт для генерации анализа пользователя через Mock LLM (требуется авторизация)
-@router.post("/{user_id}/analysis", response_model=dict)
+# Analysis endpoint via Mock LLM
+@user_router.post("/{user_id}/analysis", response_model=dict)
 async def generate_user_analysis(user_id: str):
-    """Создание анализа пользователя с использованием Mock LLM API"""
+    """Generate user analysis with Mock LLM API"""
     from src.api.llm_api import LLMService, get_mock_llm_client
-    from src.utils.db_manager import get_user
     
-    # Получаем данные пользователя из БД
     user_data = get_user(user_id)
     if not user_data:
         raise HTTPException(status_code=404, detail="User not found")
     
-    # Создаём Mock LLM Service
     llm_client = get_mock_llm_client()
     llm_service = LLMService(llm_client)
     
-    # Генерируем анализ
     result = await llm_service.generate_user_analysis(user_data)
     
     return {
@@ -68,26 +68,22 @@ async def generate_user_analysis(user_id: str):
     }
 
 
-# Эндпоинт для генерации плана питания через Mock LLM (требуется авторизация)
-@router.post("/meal-plan-generate", response_model=dict)
+# Meal plan endpoint via Mock LLM
+@user_router.post("/meal-plan-generate", response_model=dict)
 async def generate_meal_plan_api(user_id: str, target_calories: float):
-    """Создание плана питания с использованием Mock LLM API"""
+    """Generate meal plan with Mock LLM API"""
     from src.api.llm_api import LLMService, get_mock_llm_client
-    from src.utils.db_manager import get_user
     
-    # Получаем данные пользователя из БД
     user_data = get_user(user_id)
     if not user_data:
         raise HTTPException(status_code=404, detail="User not found")
     
-    # Создаём Mock LLM Service
     llm_client = get_mock_llm_client()
     llm_service = LLMService(llm_client)
     
-    # Генерируем план питания (порождает пустой план так как нет продуктов)
     result = await llm_service.generate_meal_plan(
         user_id=user_id,
-        products_list=[],  # Пустой список - имитация
+        products_list=[],
         target_calories=target_calories
     )
     
@@ -97,5 +93,3 @@ async def generate_meal_plan_api(user_id: str, target_calories: float):
         "meal_plan": result["meal_plan"],
         "llm_response": result["llm_response"][:200] + "..."
     }
-
-

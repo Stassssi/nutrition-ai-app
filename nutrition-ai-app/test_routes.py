@@ -6,7 +6,16 @@ client = TestClient(app)
 # Try all possible user routes
 print("=== Testing User Routes ===")
 print("\nPOST /api/users:")
-resp = client.post('/api/users', json={"test": 1})
+resp = client.post('/api/users', json={
+    "user_id": "test_001",
+    "email": "test@example.com",
+    "username": "testuser",
+    "gender": "male",
+    "age": 30,
+    "weight": 75.0,
+    "height": 180.0,
+    "activity_level": "moderately_active"
+})
 print(f"Status: {resp.status_code}")
 if resp.status_code == 405:
     print(f"Error: {resp.json()}")

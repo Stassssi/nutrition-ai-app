@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import json
 
-from src.api.users import router as user_router
-from src.api.products import router as product_router
+from src.api.users import user_router
+from src.api.products import product_router
 from src.api.meal_plans import router as meal_plan_router
 
 
@@ -44,9 +44,9 @@ def root():
     }
 
 
-# Include routers from submodules with /api prefix
-app.include_router(user_router, prefix="/api/users", tags=["users"])
-app.include_router(product_router, prefix="/api/products", tags=["products"])
+# Include routers from submodules with /api prefix (they have their own prefixes)
+app.include_router(user_router, prefix="/api", tags=["users"])
+app.include_router(product_router, prefix="/api", tags=["products"])
 
 
 @app.get("/health", tags=["health"])

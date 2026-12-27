@@ -5,6 +5,25 @@ sys.path.insert(0, "/Users/olgastasevich/Downloads/nutrition-ai-app/nutrition-ai
 import pytest
 from fastapi.testclient import TestClient
 from src.main import app
+from src.utils.db_manager import init_database
+
+
+@pytest.fixture(scope="function")
+def clear_database():
+    """Сбрасывает БД перед каждым тестом"""
+    import sqlite3
+    DATABASE_PATH = "database/database.sqlite"
+    
+    yield
+    
+    conn = sqlite3.connect(DATABASE_PATH)
+    cursor = conn.cursor()
+    # Удаляем все записи
+    cursor.execute("DELETE FROM users")
+    cursor.execute("DELETE FROM products")
+    cursor.execute("DELETE FROM history")
+    conn.commit()
+    conn.close()
 
 
 @pytest.mark.asyncio
@@ -17,7 +36,7 @@ async def test_root_endpoint():
 
 
 @pytest.mark.asyncio
-async def test_health_check():
+async def test_health_check(clear_database):
     """Test 2: health check"""
     with TestClient(app) as client:
         response = client.get("/health")
@@ -27,13 +46,13 @@ async def test_health_check():
 
 
 @pytest.mark.asyncio
-async def test_create_user_via_api():
+async def test_create_user_via_api(clear_database):
     """Test 3: create user"""
     with TestClient(app) as client:
         user_data = {
             "user_id": "usr_001",
             "email": "test@example.com",
-            "username": "testuser",
+            "username": "testuser_001",
             "gender": "male",
             "age": 30,
             "weight": 75.0,
@@ -46,7 +65,7 @@ async def test_create_user_via_api():
 
 
 @pytest.mark.asyncio
-async def test_get_all_users():
+async def test_get_all_users(clear_database):
     """Test 4: get all users"""
     with TestClient(app) as client:
         response = client.get("/api/users/")
@@ -55,7 +74,7 @@ async def test_get_all_users():
 
 
 @pytest.mark.asyncio
-async def test_products_endpoint():
+async def test_products_endpoint(clear_database):
     """Test 5: products endpoint"""
     with TestClient(app) as client:
         response = client.get("/api/products")
