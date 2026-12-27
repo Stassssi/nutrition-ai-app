@@ -2,26 +2,34 @@
 import sys
 sys.path.insert(0, "/Users/olgastasevich/Downloads/nutrition-ai-app/nutrition-ai-app")
 
-from httpx2 import AsyncClient
-from uvicorn.main import Server
+import pytest
+from fastapi.testclient import TestClient
 from src.main import app
 
 
-async def run_tests():
-    """Запуск тестов через local FastAPI server"""
-    async with AsyncClient(app=app, base_url="http://test") as ac:
-        # Test 1: root endpoint
-        response = await ac.get("/")
+@pytest.mark.asyncio
+async def test_root_endpoint():
+    """Test 1: root endpoint"""
+    with TestClient(app) as client:
+        response = client.get("/")
         assert response.status_code == 200
         print("✓ test_root_endpoint PASSED")
-        
-        # Test 2: health check
-        response = await ac.get("/health")
+
+
+@pytest.mark.asyncio
+async def test_health_check():
+    """Test 2: health check"""
+    with TestClient(app) as client:
+        response = client.get("/health")
         assert response.status_code == 200
         assert response.json()["status"] == "ok"
         print("✓ test_health_check PASSED")
-        
-        # Test 3: create user
+
+
+@pytest.mark.asyncio
+async def test_create_user_via_api():
+    """Test 3: create user"""
+    with TestClient(app) as client:
         user_data = {
             "user_id": "usr_001",
             "email": "test@example.com",
@@ -32,23 +40,28 @@ async def run_tests():
             "height": 180.0,
             "activity_level": "moderately_active"
         }
-        response = await ac.post("/api/users", json=user_data)
+        response = client.post("/api/users", json=user_data)
         assert response.status_code in [200, 201]
         print("✓ test_create_user_via_api PASSED")
-        
-        # Test 4: get all users (should be empty if first time) or populated
-        response = await ac.get("/api/users/")
+
+
+@pytest.mark.asyncio
+async def test_get_all_users():
+    """Test 4: get all users"""
+    with TestClient(app) as client:
+        response = client.get("/api/users/")
         assert response.status_code == 200
         print("✓ test_get_all_users PASSED")
-        
-        # Test 5: products endpoint
-        response = await ac.get("/api/products")
+
+
+@pytest.mark.asyncio
+async def test_products_endpoint():
+    """Test 5: products endpoint"""
+    with TestClient(app) as client:
+        response = client.get("/api/products")
         assert response.status_code == 200
-        print("✓ test_get_products_via_api PASSED")
-        
-        print("\nAll tests PASSED!")
+        print("✓ test_products_endpoint PASSED")
 
 
 if __name__ == "__main__":
-    import asyncio
-    asyncio.run(run_tests())
+    pytest.main([__file__, "-v"])

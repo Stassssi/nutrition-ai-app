@@ -1,3 +1,5 @@
+import json
+
 def get_bmr_calculator(user_gender, user_age, user_weight, user_height):
     """Формула расчета базового обмена веществ"""
     if user_gender == "female":

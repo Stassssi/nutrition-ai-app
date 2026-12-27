@@ -4,9 +4,10 @@ from typing import List
 from src.utils.db_manager import get_all_products
 
 
-router = APIRouter(prefix="/api", tags=["products"])
+# Эндпоинты для продуктов (будут добавлены в main.py с /api/products префиксом)
+product_router = APIRouter(prefix="/products", tags=["products"])
 
-product_router = router
+router = product_router
 
 
 @router.get("", response_model=List[dict])

@@ -8,8 +8,6 @@ from src.api.meal_plans import router as meal_plan_router
 
 
 # Глобальный префикс для всех роутеров (вместо /api/)
-app.router_prefix = "/api"
-
 app = FastAPI(
     title="Nutrition AI App API",
     description="API для нутрициологического приложения с поддержкой агентов",
@@ -30,12 +28,11 @@ app.add_middleware(
 async def on_startup():
     from src.utils.db_manager import init_database
     init_database()
-
-
-# API роутеры
-app.include_router(user_router)
-app.include_router(product_router)
-app.include_router(meal_plan_router)
+    
+    # Инициализация LLM Service с Mock клиентом
+    from src.api.llm_api import LLMService, get_mock_llm_client
+    llm_client = get_mock_llm_client()
+    llm_service = LLMService(llm_client)
 
 
 @app.get("/", tags=["root"])
@@ -45,6 +42,11 @@ def root():
         "version": "1.0.0",
         "docs": "/docs"
     }
+
+
+# Include routers from submodules with /api prefix
+app.include_router(user_router, prefix="/api/users", tags=["users"])
+app.include_router(product_router, prefix="/api/products", tags=["products"])
 
 
 @app.get("/health", tags=["health"])
